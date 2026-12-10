@@ -1,0 +1,400 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-booking@0.1.0 test
+> npm run test -w server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+
+ ❯ tests/events.unit.test.ts (36 tests | 35 failed) 157ms
+   ❯ Event API behaviour (repository mocked) (36)
+     × requires authentication to list and search events 37ms
+     × allows admin creation and normalizes the event code 12ms
+     × forbids normal users on every event mutation 12ms
+     × rejects invalid event {"ticketPrice":-1} 3ms
+     × rejects invalid event {"ticketPrice":1.001} 3ms
+     × rejects invalid event {"seatsAvailable":1.2} 3ms
+     × rejects invalid event {"seatsAvailable":-1} 3ms
+     × rejects invalid event {"name":""} 2ms
+     × rejects invalid event {"category":"other"} 2ms
+     × rejects invalid event {"dateTime":"tomorrow"} 2ms
+     × rejects invalid event {"eventCode":"bad code"} 4ms
+     × handles duplicate code errors on create and update 3ms
+     × limits public listings to future events 3ms
+     × allows an admin to include past events but forbids a normal user 3ms
+     × combines all filters and escapes regex metacharacters 4ms
+     × rejects bad filters minPrice=500&maxPrice=100 4ms
+     × rejects bad filters minPrice=abc 3ms
+     × rejects bad filters dateFrom=bad 4ms
+     × rejects bad filters dateFrom=2030-01-02&dateTo=2030-01-01 3ms
+     × rejects bad filters category=other 3ms
+     × rejects bad filters name[x]=bad 2ms
+     × updates details using an allowlist 3ms
+     × rejects unsafe or empty updates {"seatsAvailable":1} 3ms
+     × rejects unsafe or empty updates {} 3ms
+     × rejects unsafe or empty updates {"$set":{"name":"Injected"}} 2ms
+     × adds seats with a conditional atomic increment 3ms
+     × rejects invalid seat increments 0 3ms
+     × rejects invalid seat increments -1 3ms
+     × rejects invalid seat increments 1.2 3ms
+     × rejects invalid seat increments "2" 3ms
+     × rejects invalid seat increments 10000001 2ms
+     × reports a seat limit violation and a missing event distinctly 3ms
+     × rejects malformed IDs 3ms
+     × deletes an event without booking history 2ms
+     × preserves events with booking history 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 35 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > requires authentication to list and search events
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/events.unit.test.ts:24:109
+     22| describe('Event API behaviour (repository mocked)', () => {
+     23|   it('requires authentication to list and search events', async () => {
+     24|     for (const path of ['/api/events', '/api/events/search']) expect((…
+       |                                                                                                             ^
+     25|   });
+     26|   it('allows admin creation and normalizes the event code', async () =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > allows admin creation and normalizes the event code
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/events.unit.test.ts:27:87
+     25|   });
+     26|   it('allows admin creation and normalizes the event code', async () =…
+     27|     const res = await post({ ...input, eventCode: ' music001 ' }); exp…
+       |                                                                                       ^
+     28|     expect(repo.create).toHaveBeenCalledWith({ ...input, eventCode: 'M…
+     29|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > forbids normal users on every event mutation
+AssertionError: expected [ 404, 404, 404, 404 ] to deeply equal [ 403, 403, 403, 403 ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   403,
+-   403,
+-   403,
++   404,
++   404,
++   404,
++   404,
+  ]
+
+ ❯ tests/events.unit.test.ts:33:42
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"ticketPrice":-1}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"ticketPrice":1.001}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"seatsAvailable":1.2}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"seatsAvailable":-1}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"name":""}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"category":"other"}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"dateTime":"tomorrow"}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid event {"eventCode":"bad code"}
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/events.unit.test.ts:36:57
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > handles duplicate code errors on create and update
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/events.unit.test.ts:41:58
+     39|     const duplicate = { code: 11000, keyPattern: { eventCode: 1 } };
+     40|     repo.create.mockRejectedValue(duplicate); repo.findByIdAndUpdate.m…
+     41|     const created = await post(); expect(created.status).toBe(409); ex…
+       |                                                          ^
+     42|     expect((await request(app).put(`/api/events/${id}`).auth(token, { …
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > limits public listings to future events
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/events.unit.test.ts:45:107
+     43|   });
+     44|   it('limits public listings to future events', async () => {
+     45|     const res = await request(app).get('/api/events').auth(token, { ty…
+       |                                                                                                           ^
+     46|     expect(repo.find.mock.calls[0][0].dateTime.$gt).toBeInstanceOf(Dat…
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > allows an admin to include past events but forbids a normal user
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/events.unit.test.ts:49:109
+     47|   });
+     48|   it('allows an admin to include past events but forbids a normal user…
+     49|     expect((await request(app).get('/api/events?includePast=true').aut…
+       |                                                                                                             ^
+     50|     expect(repo.find.mock.calls[0][0].dateTime).toBeUndefined();
+     51|     users.findById.mockResolvedValue({ id, role: 'user' });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > combines all filters and escapes regex metacharacters
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/events.unit.test.ts:56:24
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects bad filters minPrice=500&maxPrice=100
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects bad filters minPrice=abc
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects bad filters dateFrom=bad
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects bad filters dateFrom=2030-01-02&dateTo=2030-01-01
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects bad filters category=other
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects bad filters name[x]=bad
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/events.unit.test.ts:61:108
+     59|   });
+     60|   it.each(['minPrice=500&maxPrice=100', 'minPrice=abc', 'dateFrom=bad'…
+     61|     expect((await request(app).get(`/api/events/search?${query}`).auth…
+       |                                                                                                            ^
+     62|   });
+     63|   it('updates details using an allowlist', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > updates details using an allowlist
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/events.unit.test.ts:64:124
+     62|   });
+     63|   it('updates details using an allowlist', async () => {
+     64|     expect((await request(app).put(`/api/events/${id}`).auth(token, { …
+       |                                                                                                                            ^
+     65|     expect(repo.findByIdAndUpdate).toHaveBeenCalledWith(id, { $set: { …
+     66|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects unsafe or empty updates {"seatsAvailable":1}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects unsafe or empty updates {}
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects unsafe or empty updates {"$set":{"name":"Injected"}}
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/events.unit.test.ts:68:109
+     66|   });
+     67|   it.each([{ seatsAvailable: 1 }, {}, { $set: { name: 'Injected' } }])…
+     68|     expect((await request(app).put(`/api/events/${id}`).auth(token, { …
+       |                                                                                                             ^
+     69|   });
+     70|   it('adds seats with a conditional atomic increment', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > adds seats with a conditional atomic increment
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/events.unit.test.ts:71:144
+     69|   });
+     70|   it('adds seats with a conditional atomic increment', async () => {
+     71|     const res = await request(app).post(`/api/events/${id}/add-seats`)…
+       |                                                                                                                                                ^
+     72|     expect(repo.findOneAndUpdate).toHaveBeenCalledWith({ _id: id, seat…
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid seat increments 0
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid seat increments -1
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid seat increments 1.2
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid seat increments "2"
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects invalid seat increments 10000001
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/events.unit.test.ts:75:125
+     73|   });
+     74|   it.each([0, -1, 1.2, '2', 10000001])('rejects invalid seat increment…
+     75|     expect((await request(app).post(`/api/events/${id}/add-seats`).aut…
+       |                                                                                                                             ^
+     76|   });
+     77|   it('reports a seat limit violation and a missing event distinctly', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > reports a seat limit violation and a missing event distinctly
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/events.unit.test.ts:79:128
+     77|   it('reports a seat limit violation and a missing event distinctly', …
+     78|     repo.findOneAndUpdate.mockResolvedValue(null); repo.exists.mockRes…
+     79|     expect((await request(app).post(`/api/events/${id}/add-seats`).aut…
+       |                                                                                                                                ^
+     80|     repo.exists.mockResolvedValue(null);
+     81|     expect((await request(app).post(`/api/events/${id}/add-seats`).aut…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > rejects malformed IDs
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/events.unit.test.ts:89:122
+     87|   });
+     88|   it('rejects malformed IDs', async () => {
+     89|     expect((await request(app).put('/api/events/bad').auth(token, { ty…
+       |                                                                                                                          ^
+     90|   });
+     91|   it('deletes an event without booking history', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > deletes an event without booking history
+AssertionError: expected 404 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 404
+
+ ❯ tests/events.unit.test.ts:92:101
+     90|   });
+     91|   it('deletes an event without booking history', async () => {
+     92|     expect((await request(app).delete(`/api/events/${id}`).auth(token,…
+       |                                                                                                     ^
+     93|   });
+     94|   it('preserves events with booking history', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  tests/events.unit.test.ts > Event API behaviour (repository mocked) > preserves events with booking history
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/events.unit.test.ts:96:101
+     94|   it('preserves events with booking history', async () => {
+     95|     bookings.exists.mockResolvedValue({ _id: id });
+     96|     expect((await request(app).delete(`/api/events/${id}`).auth(token,…
+       |                                                                                                     ^
+     97|   });
+     98| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  35 failed | 17 passed (52)
+   Start at  19:20:58
+   Duration  3.00s (tests 66%, import 30%, transform 4%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+npm error workspace server@0.1.0
+npm error location /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+npm error command failed
+npm error command sh -c vitest run
