@@ -1,0 +1,19 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-booking@0.1.0 test
+> npm run test -w server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+
+
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+   Start at  19:23:13
+   Duration  3.32s (tests 60%, import 35%, transform 4%)
+
