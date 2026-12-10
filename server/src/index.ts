@@ -1,0 +1,16 @@
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import { app } from './app.js';
+import { jwtSecret } from './auth.js';
+import { User } from './models/User.js';
+async function main() {
+  jwtSecret();
+  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required. Copy server/.env.example to server/.env');
+  await mongoose.connect(process.env.MONGODB_URI);
+  await User.init();
+  const port = Number(process.env.PORT ?? 5003);
+  const server = app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
+  const shutdown = () => { server.close(() => { void mongoose.disconnect().then(() => process.exit(0)); }); };
+  process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+}
+main().catch(error => { console.error(error.message); process.exit(1); });
