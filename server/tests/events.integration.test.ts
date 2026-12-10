@@ -30,24 +30,20 @@ beforeAll(async () => {
     dbName: 'ticket_events_test',
   });
   await mongoose.connection.db!.collection('users').deleteMany({});
-  const a = await request(app)
-    .post('/api/auth/register')
-    .send({
-      name: 'Admin',
-      email: 'admin@example.test',
-      password: 'StrongPass123!',
-    });
+  const a = await request(app).post('/api/auth/register').send({
+    name: 'Admin',
+    email: 'admin@example.test',
+    password: 'StrongPass123!',
+  });
   admin = a.body.token;
   await mongoose.connection
     .db!.collection('users')
     .updateOne({ email: 'admin@example.test' }, { $set: { role: 'admin' } });
-  const u = await request(app)
-    .post('/api/auth/register')
-    .send({
-      name: 'User',
-      email: 'user@example.test',
-      password: 'StrongPass123!',
-    });
+  const u = await request(app).post('/api/auth/register').send({
+    name: 'User',
+    email: 'user@example.test',
+    password: 'StrongPass123!',
+  });
   user = u.body.token;
 });
 beforeEach(async () => {

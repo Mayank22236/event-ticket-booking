@@ -1,0 +1,40 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-booking@0.1.0 test:coverage
+> npm run test:coverage -w server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> server@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+      Coverage enabled with v8
+
+
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+   Start at  19:31:46
+   Duration  3.18s (tests 62%, import 32%, transform 5%, worker 1%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   91.25 |    89.65 |   88.88 |   91.78 |                   
+ src               |   92.76 |    89.65 |    92.3 |   93.47 |                   
+  app.ts           |   84.61 |      100 |   33.33 |     100 |                   
+  auth.ts          |   97.77 |    95.23 |     100 |   97.61 | 19                
+  errors.ts        |   63.63 |    56.25 |     100 |   63.63 | 33-42             
+  events.ts        |     100 |    97.61 |     100 |     100 | 31                
+ src/models        |    62.5 |      100 |       0 |    62.5 |                   
+  User.ts          |       0 |      100 |       0 |       0 | 2-35              
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 91.25% ( 146/160 )
+Branches     : 89.65% ( 78/87 )
+Functions    : 88.88% ( 24/27 )
+Lines        : 91.78% ( 134/146 )
+================================================================================

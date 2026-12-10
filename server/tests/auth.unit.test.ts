@@ -89,12 +89,10 @@ describe('Auth HTTP behaviour (repository mocked; integration suite tests MongoD
   });
   it('logs in with valid credentials', async () => {
     repo.findOne.mockReturnValue({
-      select: vi
-        .fn()
-        .mockResolvedValue({
-          ...saved,
-          passwordHash: await bcrypt.hash(account.password, 4),
-        }),
+      select: vi.fn().mockResolvedValue({
+        ...saved,
+        passwordHash: await bcrypt.hash(account.password, 4),
+      }),
     });
     const res = await request(app).post('/api/auth/login').send(account);
     expect(res.status).toBe(200);
@@ -103,12 +101,10 @@ describe('Auth HTTP behaviour (repository mocked; integration suite tests MongoD
   });
   it('uses a generic error for incorrect password and unknown email', async () => {
     repo.findOne.mockReturnValue({
-      select: vi
-        .fn()
-        .mockResolvedValue({
-          ...saved,
-          passwordHash: await bcrypt.hash('wrong-password', 4),
-        }),
+      select: vi.fn().mockResolvedValue({
+        ...saved,
+        passwordHash: await bcrypt.hash('wrong-password', 4),
+      }),
     });
     const wrong = await request(app).post('/api/auth/login').send(account);
     repo.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(null) });

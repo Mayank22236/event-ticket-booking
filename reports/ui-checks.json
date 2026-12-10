@@ -1,0 +1,19 @@
+{
+  "mode": "API fixtures, NOT live backend integration",
+  "passed": [
+    "Unauthenticated admin route redirects to login",
+    "Login API errors are visible",
+    "Admin login reaches event management",
+    "Create event sends numeric values and ISO time",
+    "Add seats uses dedicated endpoint",
+    "Editing preserves seat availability",
+    "Delete requires explicit confirmation; Cancel preserves event",
+    "Category filter refreshes events",
+    "Empty search state is displayed",
+    "390px discovery layout has no horizontal overflow",
+    "Logout clears session",
+    "Normal user registration hides admin navigation and guards admin routes",
+    "No uncaught browser JavaScript errors"
+  ],
+  "browserErrors": []
+}

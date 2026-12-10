@@ -10,24 +10,20 @@ export class HttpError extends Error {
 }
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof ZodError) {
-    res
-      .status(400)
-      .json({
-        message: 'Invalid input',
-        errors: error.issues.map((i) => ({
-          field: i.path.join('.'),
-          message: i.message,
-        })),
-      });
+    res.status(400).json({
+      message: 'Invalid input',
+      errors: error.issues.map((i) => ({
+        field: i.path.join('.'),
+        message: i.message,
+      })),
+    });
     return;
   }
   if (error?.code === 11000) {
     const field = Object.keys(error.keyPattern ?? {})[0] ?? 'value';
-    res
-      .status(409)
-      .json({
-        message: `${field === 'eventCode' ? 'Event code' : 'Email'} already exists`,
-      });
+    res.status(409).json({
+      message: `${field === 'eventCode' ? 'Event code' : 'Email'} already exists`,
+    });
     return;
   }
   if (error instanceof HttpError) {
