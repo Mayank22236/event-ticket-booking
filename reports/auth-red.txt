@@ -1,0 +1,225 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-booking@0.1.0 test
+> npm run test -w server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+
+ ❯ tests/auth.unit.test.ts (16 tests | 16 failed) 104ms
+   ❯ Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) (16)
+     × registers a user, hashes the password and never returns the hash 46ms
+     × ignores an injected admin role and normalizes email 5ms
+     × rejects invalid input {"name":""} 4ms
+     × rejects invalid input {"email":"bad"} 4ms
+     × rejects invalid input {"password":"short"} 4ms
+     × rejects invalid input {"password":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"} 3ms
+     × rejects invalid input {"password":"💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚"} 3ms
+     × translates duplicate email database errors to 409 2ms
+     × logs in with valid credentials 7ms
+     × uses a generic error for incorrect password and unknown email 6ms
+     × rejects invalid authentication 5ms
+     × rejects invalid authentication 3ms
+     × rejects invalid authentication 2ms
+     × rejects invalid authentication 2ms
+     × loads the current database role instead of a token role 3ms
+     × rejects deleted accounts 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > registers a user, hashes the password and never returns the hash
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/auth.unit.test.ts:16:24
+     14|   it('registers a user, hashes the password and never returns the hash…
+     15|     const res = await request(app).post('/api/auth/register').send(acc…
+     16|     expect(res.status).toBe(201); expect(res.body.user).toEqual(saved …
+       |                        ^
+     17|     expect(jwt.verify(res.body.token, secret)).toMatchObject({ userId:…
+     18|     const input = repo.create.mock.calls[0][0];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > ignores an injected admin role and normalizes email
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/auth.unit.test.ts:24:24
+     22|   it('ignores an injected admin role and normalizes email', async () =…
+     23|     const res = await request(app).post('/api/auth/register').send({ .…
+     24|     expect(res.status).toBe(201); expect(repo.create.mock.calls[0][0])…
+       |                        ^
+     25|   });
+     26|   it.each([{ name: '' }, { email: 'bad' }, { password: 'short' }, { pa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid input {"name":""}
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid input {"email":"bad"}
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid input {"password":"short"}
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid input {"password":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid input {"password":"💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚💚"}
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/auth.unit.test.ts:27:99
+     25|   });
+     26|   it.each([{ name: '' }, { email: 'bad' }, { password: 'short' }, { pa…
+     27|     expect((await request(app).post('/api/auth/register').send({ ...ac…
+       |                                                                                                   ^
+     28|     expect(repo.create).not.toHaveBeenCalled();
+     29|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > translates duplicate email database errors to 409
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/auth.unit.test.ts:33:24
+     31|     repo.create.mockRejectedValue({ code: 11000, keyPattern: { email: …
+     32|     const res = await request(app).post('/api/auth/register').send(acc…
+     33|     expect(res.status).toBe(409); expect(res.body.message).toMatch(/em…
+       |                        ^
+     34|   });
+     35|   it('logs in with valid credentials', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > logs in with valid credentials
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/auth.unit.test.ts:38:24
+     36|     repo.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue({…
+     37|     const res = await request(app).post('/api/auth/login').send(accoun…
+     38|     expect(res.status).toBe(200); expect(res.body.token).toEqual(expec…
+       |                        ^
+     39|   });
+     40|   it('uses a generic error for incorrect password and unknown email', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > uses a generic error for incorrect password and unknown email
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/auth.unit.test.ts:45:26
+     43|     repo.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(n…
+     44|     const unknown = await request(app).post('/api/auth/login').send(ac…
+     45|     expect(wrong.status).toBe(401); expect(unknown.status).toBe(401); …
+       |                          ^
+     46|   });
+     47|   it.each(['', 'bad-token', jwt.sign({ userId: id }, secret, { expires…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid authentication
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid authentication
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid authentication
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects invalid authentication
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/auth.unit.test.ts:48:101
+     46|   });
+     47|   it.each(['', 'bad-token', jwt.sign({ userId: id }, secret, { expires…
+     48|     expect((await request(app).get('/api/auth/me').set('Authorization'…
+       |                                                                                                     ^
+     49|   });
+     50|   it('loads the current database role instead of a token role', async …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > loads the current database role instead of a token role
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/auth.unit.test.ts:54:24
+     52|     const token = jwt.sign({ userId: id, role: 'user' }, secret);
+     53|     const res = await request(app).get('/api/auth/me').auth(token, { t…
+     54|     expect(res.status).toBe(200); expect(res.body.user.role).toBe('adm…
+       |                        ^
+     55|   });
+     56|   it('rejects deleted accounts', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/auth.unit.test.ts > Auth HTTP behaviour (repository mocked; integration suite tests MongoDB separately) > rejects deleted accounts
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/auth.unit.test.ts:58:120
+     56|   it('rejects deleted accounts', async () => {
+     57|     repo.findById.mockResolvedValue(null);
+     58|     expect((await request(app).get('/api/auth/me').auth(jwt.sign({ use…
+       |                                                                                                                        ^
+     59|   });
+     60| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  16 failed (16)
+   Start at  19:18:50
+   Duration  681ms (import 52%, tests 26%, transform 21%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+npm error workspace server@0.1.0
+npm error location /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+npm error command failed
+npm error command sh -c vitest run

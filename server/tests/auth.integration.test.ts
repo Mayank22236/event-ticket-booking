@@ -9,7 +9,7 @@ const account = { name: 'Mayank', email: 'mayank@example.test', password: 'Stron
 beforeAll(async () => {
   process.env.JWT_SECRET = 'test-secret-that-is-at-least-32-characters-long';
   process.env.NODE_ENV = 'test';
-  mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } });
+  mongo = await MongoMemoryReplSet.create({ binary: { version: '7.0.24' }, replSet: { count: 1, storageEngine: 'wiredTiger' } });
   await mongoose.connect(mongo.getUri(), { dbName: 'auth_test' });
 });
 beforeEach(async () => { await mongoose.connection.db!.collection('users').deleteMany({}); });
