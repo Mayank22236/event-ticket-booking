@@ -1,8 +1,8 @@
 # Gather — Event Ticket Booking System
 
-A fresh Incubyte assessment project using React, TypeScript, Tailwind CSS, Express and MongoDB. This release includes Phase 1 and Phase 2: authentication, event management, ticket booking, My Bookings and cancellation.
+An Incubyte assessment project using React, TypeScript, Tailwind CSS, Express and MongoDB. Users discover events, book tickets and cancel their own bookings; admins manage events and seat availability.
 
-**Current scope:** register/login, protected event discovery, search/filter, admin event CRUD and seat additions, transactional ticket booking, personal booking history and cancellation. Phase 2 implementation is included. Real MongoDB integration validation and Phase 3 submission preparation remain pending. Read [UPGRADE-PHASE2.md](UPGRADE-PHASE2.md) when upgrading your working Phase 1 copy.
+**Implemented:** authentication, role-based access, event CRUD/search, ticket booking, booking history and cancellation. See [reports/TEST-REPORT.md](reports/TEST-REPORT.md) for verified results and limitations, and [SUBMISSION.md](SUBMISSION.md) for the final checklist. A live deployment is not included and is optional in the assessment.
 
 ## Quick start (macOS, Linux or Windows)
 
@@ -178,7 +178,7 @@ prompts/                 Required complete AI histories (pending export)
 
 Event routes stay small; booking/cancellation business logic lives in transaction services. Shared dialogs and formatting avoid duplicating UI behaviour. Authentication uses bcrypt, expiring HS256 JWTs, role checks on the server, input allowlists, and an authentication rate limit. Tokens live in sessionStorage, survive page reload and are cleared on logout/tab closure; they remain accessible to page JavaScript. A production deployment should evaluate HttpOnly-cookie authentication and corresponding CSRF controls. No secrets are included in this archive.
 
-## Phase 2 manual verification
+## Manual verification
 
 1. Log in with an ordinary account and book 2 tickets for a future event with 10 seats. Verify 8 seats remain.
 2. Open My Bookings and verify quantity, event details, saved price and confirmed status.
@@ -208,21 +208,25 @@ Screenshots in `reports/screenshots/` show the rendered application. Event/admin
 
 **Usage:** Discussed the assessment, divided development into phases, selected the stack, generated project scaffolding, wrote tests before backend route implementations, implemented authentication/event logic, transactional booking/cancellation services and React screens, diagnosed environment issues, reviewed validation rules, created documentation and ran automated checks. AI-assisted commits include `Co-authored-by: ChatGPT <AI@users.noreply.github.com>`.
 
-**Reflection:** AI sped up implementation and edge-case enumeration. The MongoDB startup failure demonstrates why generated code and passing mocks are insufficient evidence of integration correctness. The handoff distinguishes verified HTTP/build/UI behaviour from database checks still to be run. This text describes the assistant's contribution; Mayank should add his own review, changes and reflection after running and understanding the project. Do not claim to have manually performed work that was AI-generated.
+**Reflection (draft based on my work in this conversation):** I used ChatGPT to understand the requirements, plan the work and generate much of the implementation and tests. I ran the application locally, configured MongoDB Atlas and the environment variables, promoted my account to admin and tested the user/admin flows. Debugging the configuration helped me distinguish `.env` from `.env.example`, database credentials from application login, and frontend startup from backend connectivity. AI helped me move faster, but the automated test report still distinguishes mocked checks from real database verification. I manually checked the main flows; I have not claimed that the full real-database concurrency suite passed.
+
+This reflection is prepared from the candidate's reported actions and should be reviewed before submission.
 
 **Required history still pending:** Export this entire ChatGPT conversation and every other assessment AI session into `prompts/`, or add their public share links. Do not summarize or edit the transcripts except allowed redactions. This environment cannot automatically export the whole ChatGPT conversation. The existing `prompts/README.md` is a checklist, not the required history.
 
-## Remaining before the full assessment submission
+## Submission
 
-- Run the real MongoDB integration tests and manually verify both roles against the database.
-- Verify Phase 2 bookings/cancellations against a real replica set, including the authored concurrency and rollback tests.
-- Complete Phase 3 polishing and final tests/screenshots/report.
-- Add every complete AI conversation and your own reflection.
-- Submit a public GitHub repository or verified Git bundle. Deployment is optional.
-
-To create a bundle after committing your final work:
+Submit a public GitHub repository URL or a verified Git bundle. The included Git history preserves the development commits and AI co-author trailers. Deployment is optional. Before submitting, ensure the complete AI conversation is accessible via the public link in `prompts/`; a private `/c/` URL does not satisfy that requirement.
 
 ```bash
-git bundle create Mayank-Gupta.bundle --all
-git bundle verify Mayank-Gupta.bundle
+git bundle create ../Mayank-Gupta.bundle --all
+git bundle verify ../Mayank-Gupta.bundle
 ```
+
+To review a bundle in a separate folder:
+
+```bash
+git clone Mayank-Gupta.bundle event-ticket-review
+```
+
+The bundle includes only committed files. It excludes `.env`, dependencies and build output. Setup instructions and application screenshots are in this README; the test report and test-first evidence are in `reports/`.

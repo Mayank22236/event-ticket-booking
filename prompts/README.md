@@ -1,5 +1,10 @@
-# AI conversation evidence — action required before submission
+# Required AI conversation history
 
-This folder must contain the complete, unedited export of EVERY AI session used for this assessment, or public share links. Export this ChatGPT conversation after development and place it here. If export is unavailable, paste the COMPLETE conversation and identify ChatGPT. Do not replace it with a summary. Credentials, personal information and local paths may be redacted according to the assessment.
+Tool used: ChatGPT (Codex coding environment).
+The candidate confirmed that only this one conversation was used.
 
-No automatic full conversation export is available to this coding environment. This README is an instruction, NOT a transcript or proof of compliance. The project is not submission-ready until the actual history has been added. Do not include hidden system instructions or private model reasoning.
+STATUS: PUBLIC SHARE LINK OR COMPLETE EXPORT REQUIRED.
+
+The provided reference was a private conversation URL, not a public share link. It is not accepted here as completed evidence. Add the full public share link to chatgpt-share-links.md, or place the complete unedited exported history in this folder. Only assessment-permitted redactions are allowed. Do not use a summary as a substitute.
+
+The assistant cannot automatically export the entire ChatGPT session. No transcript has been fabricated. The My AI Usage section describes usage but is not the required chat history.

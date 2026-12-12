@@ -1,4 +1,4 @@
-# Phase 2 validation report
+# Final validation report
 
 Date: 12 December 2026 (Asia/Kolkata). Includes regression checks for Phase 1.
 
@@ -46,6 +46,14 @@ The real integration suite includes: successful booking and price snapshot, inva
 - A second user sees none of the first users bookings
 - No uncaught browser JavaScript errors
 
+## Candidate-reported local checks
+
+The candidate reported successful local Atlas authentication, admin promotion, event creation/display/edit/deletion, seat additions, filters, duplicate-code errors, normal-user access restrictions, ticket booking/history and cancellation/seat restoration. These are candidate-reported manual checks, not independently captured automated results. No local database credentials or data are included.
+
 ## Handoff
 
-Use UPGRADE-PHASE2.md to reuse the existing working server/.env. Existing Phase 1 records are supported without resetting the database. Phase 3 final validation, complete unedited AI history, personal reflection and submission remain pending. Old red/green reports are retained as historical evidence; this report is the current summary.
+Use UPGRADE-PHASE2.md to reuse the existing working server/.env. Existing Phase 1 records are supported without resetting the database. README, screenshots, AI-usage reflection draft and submission checklist have been prepared. Complete AI history/public share link remains a required submission item until supplied. Real MongoDB integration/concurrency remains blocked in this build environment; it is not marked passed. Old red/green reports are retained as historical evidence; this report is the current summary.
+
+## Final packaging checks
+
+The 81-test coverage suite, strict TypeScript checks and production build were rerun during packaging. See final-tests.txt, final-typecheck.txt and final-build.txt. Browser checks and screenshots are from the successful Phase 2 fixture-based run; they were not represented as live Atlas evidence.

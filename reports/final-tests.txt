@@ -1,0 +1,43 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-booking@0.1.0 test:coverage
+> npm run test:coverage -w server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> server@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+      Coverage enabled with v8
+
+
+ Test Files  4 passed (4)
+      Tests  81 passed (81)
+   Start at  16:06:13
+   Duration  4.69s (tests 50%, import 47%, worker 2%, transform 2%)
+
+    Isolate  4 workers spawned · ~145ms startup each (spawn + environment, per file)
+             at least ~434ms faster with isolate: false — reuses workers across files instead of one per file
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   92.78 |    90.99 |   91.42 |   93.22 |                   
+ src               |   92.68 |    88.76 |    93.1 |   93.37 |                   
+  app.ts           |   85.71 |      100 |   33.33 |     100 |                   
+  auth.ts          |   97.77 |    95.23 |     100 |   97.61 | 19                
+  errors.ts        |   63.63 |    56.25 |     100 |   63.63 | 33-42             
+  events.ts        |   98.43 |    95.45 |     100 |   98.21 | 107               
+ src/models        |    62.5 |      100 |       0 |    62.5 |                   
+  User.ts          |       0 |      100 |       0 |       0 | 2-35              
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 92.78% ( 193/208 )
+Branches     : 90.99% ( 101/111 )
+Functions    : 91.42% ( 32/35 )
+Lines        : 93.22% ( 179/192 )
+================================================================================
