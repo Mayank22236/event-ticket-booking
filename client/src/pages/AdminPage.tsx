@@ -1,64 +1,16 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from 'react';
+import { Modal } from '../components/Modal';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   Plus,
   Pencil,
   Trash2,
   CalendarDays,
   Users,
-  X,
   RefreshCw,
 } from 'lucide-react';
 import { api, errorMessage } from '../api';
 import { categories, type Event } from '../types';
-import { eventDate, money } from './EventsPage';
-function Modal({
-  title,
-  close,
-  busy,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  busy: boolean;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className="modal"
-      aria-labelledby="modal-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) close();
-      }}
-    >
-      <div className="modal-header">
-        <h2 id="modal-title">{title}</h2>
-        <button
-          className="icon-button"
-          aria-label="Close dialog"
-          onClick={close}
-          disabled={busy}
-        >
-          <X size={20} />
-        </button>
-      </div>
-      {children}
-    </dialog>
-  );
-}
+import { eventDate, money } from '../utils/format';
 function localDate(iso: string) {
   const date = new Date(iso);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)

@@ -69,6 +69,8 @@ const path = require('node:path');
       seatsAvailable: 45,
     },
   ];
+  let bookings = [];
+  let rejectNextBooking = true;
   let lastSearch;
   let mutation;
   await page.route('**/api/**', async (route) => {
@@ -88,8 +90,54 @@ const path = require('node:path');
       return json({ user: currentUser, token: 'fixture-token' });
     }
     if (url.pathname === '/api/auth/register') {
-      currentUser = { ...currentUser, name: body.name, role: 'user' };
+      currentUser = { ...currentUser, id: '2', name: body.name, role: 'user' };
       return json({ user: currentUser, token: 'fixture-token' }, 201);
+    }
+    if (url.pathname === '/api/bookings/me')
+      return json({
+        bookings: bookings
+          .filter((b) => b.user === currentUser.id)
+          .map((b) => ({
+            ...b,
+            event: events.find((e) => e._id === b.event) ?? null,
+          })),
+      });
+    if (url.pathname.endsWith('/book')) {
+      if (rejectNextBooking) {
+        rejectNextBooking = false;
+        return json(
+          {
+            message:
+              'Not enough seats available. Refresh and choose fewer tickets.',
+          },
+          409,
+        );
+      }
+      const event = events.find((e) => e._id === url.pathname.split('/')[3]);
+      event.seatsAvailable -= body.tickets;
+      const booking = {
+        _id: 'booking' + (bookings.length + 1),
+        user: currentUser.id,
+        event: event._id,
+        tickets: body.tickets,
+        unitPrice: event.ticketPrice,
+        totalPrice: (Math.round(event.ticketPrice * 100) * body.tickets) / 100,
+        bookedAt: new Date().toISOString(),
+        status: 'confirmed',
+      };
+      bookings.push(booking);
+      return json({ booking, event }, 201);
+    }
+    if (url.pathname.endsWith('/cancel')) {
+      const booking = bookings.find(
+        (b) => b._id === url.pathname.split('/')[3],
+      );
+      if (booking.status === 'cancelled')
+        return json({ message: 'Already cancelled' }, 409);
+      booking.status = 'cancelled';
+      const event = events.find((e) => e._id === booking.event);
+      event.seatsAvailable += booking.tickets;
+      return json({ booking, event });
     }
     if (req.method() === 'GET' && url.pathname.startsWith('/api/events')) {
       lastSearch = Object.fromEntries(url.searchParams);
@@ -230,6 +278,133 @@ const path = require('node:path');
     true,
   );
   passed.push('390px discovery layout has no horizontal overflow');
+  assert.equal(
+    await page
+      .getByRole('button', { name: 'Book Under the floodlights.' })
+      .isDisabled(),
+    true,
+  );
+  passed.push('Sold-out event cannot be booked');
+  await page.getByRole('link', { name: 'My Bookings', exact: true }).click();
+  await page.getByText('Your next experience is waiting.').waitFor();
+  passed.push('My Bookings has a useful empty state');
+  await page
+    .getByRole('link', { name: 'Explore events', exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole('button', { name: 'Book An evening, unplugged.' })
+    .click();
+  await page.getByLabel('Number of tickets').fill('2');
+  assert.equal(
+    await page.locator('.booking-total strong').innerText(),
+    '₹1,598.00',
+  );
+  await page
+    .getByRole('button', { name: 'Confirm booking', exact: true })
+    .click();
+  await page
+    .getByRole('alert')
+    .filter({ hasText: 'Not enough seats' })
+    .waitFor();
+  assert.equal(bookings.length, 0);
+  passed.push('Booking errors remain visible without false confirmation');
+  await page
+    .getByRole('button', { name: 'Confirm booking', exact: true })
+    .click();
+  await page
+    .getByRole('status')
+    .filter({ hasText: '2 tickets confirmed' })
+    .waitFor();
+  await page
+    .locator('.event-card')
+    .filter({ hasText: 'An evening, unplugged.' })
+    .getByText('118 seats available')
+    .waitFor();
+  assert.equal(bookings[0].tickets, 2);
+  passed.push(
+    'Quantity, total, booking confirmation and available seats update',
+  );
+  events[0].ticketPrice = 999;
+  await page.getByRole('link', { name: 'My Bookings', exact: true }).click();
+  await page.locator('.booking-card').first().waitFor();
+  assert.equal(
+    await page.locator('.booking-price strong').innerText(),
+    '₹1,598.00',
+  );
+  passed.push(
+    'My Bookings displays the saved total after an event price change',
+  );
+  await page.screenshot({
+    path: path.join(folder, 'bookings-mobile.png'),
+    fullPage: true,
+  });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  passed.push('390px My Bookings has no horizontal overflow');
+  await page.setViewportSize({ width: 1440, height: 1050 });
+  await page.screenshot({
+    path: path.join(folder, 'bookings-desktop.png'),
+    fullPage: true,
+  });
+  await page
+    .getByRole('button', { name: 'Cancel booking', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Keep booking', exact: true }).click();
+  assert.equal(bookings[0].status, 'confirmed');
+  await page
+    .getByRole('button', { name: 'Cancel booking', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Yes, cancel booking', exact: true })
+    .click();
+  await page
+    .locator('.booking-card')
+    .getByText('Cancelled', { exact: true })
+    .waitFor();
+  assert.equal(events[0].seatsAvailable, 120);
+  assert.equal(
+    await page
+      .getByRole('button', { name: 'Cancel booking', exact: true })
+      .count(),
+    0,
+  );
+  passed.push(
+    'Cancellation confirmation restores seats and removes repeat-cancel action',
+  );
+  await page.getByRole('link', { name: 'Explore events', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Book An evening, unplugged.' })
+    .click();
+  await page
+    .getByRole('button', { name: 'Confirm booking', exact: true })
+    .click();
+  await page
+    .getByRole('status')
+    .filter({ hasText: '1 ticket confirmed' })
+    .waitFor();
+  events[0].dateTime = new Date(Date.now() - 1000).toISOString();
+  await page.reload();
+  await page.locator('.event-card').first().waitFor();
+  assert.equal(
+    await page
+      .getByRole('button', { name: 'Book An evening, unplugged.' })
+      .isDisabled(),
+    true,
+  );
+  await page.getByRole('link', { name: 'My Bookings', exact: true }).click();
+  await page.getByText('Cancellation closed', { exact: true }).waitFor();
+  assert.equal(
+    await page
+      .getByRole('button', { name: 'Cancel booking', exact: true })
+      .count(),
+    0,
+  );
+  passed.push('Started events disable booking and close cancellation');
   await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await page.waitForURL('**/login');
   assert.equal(
@@ -252,6 +427,9 @@ const path = require('node:path');
   passed.push(
     'Normal user registration hides admin navigation and guards admin routes',
   );
+  await page.getByRole('link', { name: 'My Bookings', exact: true }).click();
+  await page.getByText('Your next experience is waiting.').waitFor();
+  passed.push('A second user sees none of the first users bookings');
   assert.deepEqual(errors, []);
   passed.push('No uncaught browser JavaScript errors');
   await fs.writeFile(

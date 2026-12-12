@@ -23,7 +23,9 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         to={
           location.state?.from === '/admin/events' && user.role === 'admin'
             ? '/admin/events'
-            : '/events'
+            : location.state?.from === '/bookings'
+              ? '/bookings'
+              : '/events'
         }
         replace
       />
@@ -42,7 +44,9 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       navigate(
         location.state?.from === '/admin/events' && data.user.role === 'admin'
           ? '/admin/events'
-          : '/events',
+          : location.state?.from === '/bookings'
+            ? '/bookings'
+            : '/events',
         { replace: true },
       );
     } catch (err) {

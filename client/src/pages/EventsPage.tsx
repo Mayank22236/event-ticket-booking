@@ -1,3 +1,7 @@
+import { money, eventDate } from '../utils/format';
+import { Link } from 'react-router-dom';
+import { BookingDialog } from '../components/BookingDialog';
+import { useClock } from '../hooks/useClock';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   CalendarDays,
@@ -13,27 +17,21 @@ import {
 } from 'lucide-react';
 import { api, errorMessage } from '../api';
 import { categories, type Event, type Category } from '../types';
-export const money = (value: number) =>
-  new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2,
-  }).format(value);
-export const eventDate = (value: string) =>
-  new Date(value).toLocaleString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 const icons = {
   concert: Music2,
   conference: Mic2,
   sports: Trophy,
   theatre: Drama,
 };
-export function EventCard({ event }: { event: Event }) {
+export function EventCard({
+  event,
+  now,
+  onBook,
+}: {
+  event: Event;
+  now: number;
+  onBook: (event: Event) => void;
+}) {
   const Icon = icons[event.category];
   const date = new Date(event.dateTime);
   return (
@@ -72,16 +70,28 @@ export function EventCard({ event }: { event: Event }) {
               {event.ticketPrice === 0 ? 'Free' : money(event.ticketPrice)}
             </strong>
           </div>
-          <span className="upcoming-label">
-            {date <= new Date() ? 'Started' : 'Upcoming'}
+          <button
+            className="primary book-button"
+            disabled={event.seatsAvailable === 0 || date.getTime() <= now}
+            onClick={() => onBook(event)}
+            aria-label={`Book ${event.name}`}
+          >
+            {date.getTime() <= now
+              ? 'Started'
+              : event.seatsAvailable === 0
+                ? 'Sold out'
+                : 'Book tickets'}
             <ArrowUpRight size={16} />
-          </span>
+          </button>
         </div>
       </div>
     </article>
   );
 }
 export function EventsPage() {
+  const now = useClock();
+  const [selected, setSelected] = useState<Event | null>(null);
+  const [notice, setNotice] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -156,6 +166,12 @@ export function EventsPage() {
           <span className="hero-star">✳</span>
         </div>
       </section>
+      {notice && (
+        <div className="alert success booking-notice" role="status">
+          <span>{notice}</span>
+          <Link to="/bookings">View my bookings →</Link>
+        </div>
+      )}
       <section className="discovery" aria-labelledby="events-title">
         <div className="section-heading">
           <div>
@@ -277,7 +293,15 @@ export function EventsPage() {
         ) : events.length ? (
           <div className="event-grid">
             {events.map((event) => (
-              <EventCard key={event._id} event={event} />
+              <EventCard
+                key={event._id}
+                event={event}
+                now={now}
+                onBook={(event) => {
+                  setNotice('');
+                  setSelected(event);
+                }}
+              />
             ))}
           </div>
         ) : (
@@ -298,6 +322,19 @@ export function EventsPage() {
           </div>
         )}
       </section>
+      {selected && (
+        <BookingDialog
+          event={selected}
+          close={() => setSelected(null)}
+          onSuccess={(tickets, total) => {
+            setSelected(null);
+            setNotice(
+              `${tickets} ticket${tickets === 1 ? '' : 's'} confirmed for ${money(total)}.`,
+            );
+            setAttempt((a) => a + 1);
+          }}
+        />
+      )}
     </main>
   );
 }

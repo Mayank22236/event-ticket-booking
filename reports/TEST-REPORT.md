@@ -1,19 +1,25 @@
-# Phase 1 validation report
+# Phase 2 validation report
 
-Validated on 11 December 2026 (Asia/Kolkata).
+Date: 12 December 2026 (Asia/Kolkata). Includes regression checks for Phase 1.
 
-| Check | Result | Scope / limitation |
+| Check | Result | Limits |
 | --- | --- | --- |
-| Backend HTTP behaviour | 52 passed | Vitest + Supertest with explicit mocked repositories |
-| Backend statement coverage | 91.25% | Excludes startup and admin CLI; not proof of database integration |
-| Backend branch coverage | 89.65% | Same isolated suite |
-| Backend line coverage | 91.78% | Same isolated suite |
-| TypeScript | Passed | Frontend and backend, strict mode |
-| Production build | Passed | Express server compilation and Vite React build |
+| Backend service/API tests | 81 passed | Mocked persistence/transaction boundary |
+| Statements | 92.78% | Coverage excludes startup and admin CLI |
+| Branches | 90.99% | Does not establish database behaviour |
+| Lines | 93.22% | Same isolated suite |
+| Strict TypeScript | Passed | Backend + frontend |
+| Production build | Passed | Backend compilation + Vite production bundle |
 | Formatting | Passed | Prettier |
-| Browser UI | 13 passed | Chromium, explicit API fixtures; no live database |
-| Real MongoDB integration | BLOCKED | 37 tests skipped because both suites failed in setup |
-| GitHub CI | Configured, not run remotely | Repository has not been pushed |
+| Browser | 22 checks passed | Explicit API fixtures, not live backend integration |
+| MongoDB integration | BLOCKED | 56 tests skipped; three suites failed at mongod startup, exit 100 |
+| Remote CI | Configured, not executed | No remote push/deployment performed |
+
+## Phase 2 evidence
+
+`phase2-red.txt` records the stubbed booking/cancellation service before implementation: 15 failed and 60 passed across the combined suite (some rejection cases already rejected via the stub). `phase2-green.txt` records 81 passing cases after implementation and endpoint-wiring checks. Actual Git commits preserve the red/green progression. `phase2-integration.txt` records the database setup failure, not a pass. `phase2-ui.txt` and `ui-checks.json` record the successful fixture-based browser run.
+
+The real integration suite includes: successful booking and price snapshot, invalid quantities, insufficient/past events, authentication, personal history, ownership, double/late cancellation, competing buyers, simultaneous cancellation, rollback on booking-write failure, seat addition races, cancelled-history deletion protection, booking/deletion races and capacity preservation. These concurrency guarantees remain unverified against a live database in this host.
 
 ## Browser checks
 
@@ -27,30 +33,19 @@ Validated on 11 December 2026 (Asia/Kolkata).
 - Category filter refreshes events
 - Empty search state is displayed
 - 390px discovery layout has no horizontal overflow
+- Sold-out event cannot be booked
+- My Bookings has a useful empty state
+- Booking errors remain visible without false confirmation
+- Quantity, total, booking confirmation and available seats update
+- My Bookings displays the saved total after an event price change
+- 390px My Bookings has no horizontal overflow
+- Cancellation confirmation restores seats and removes repeat-cancel action
+- Started events disable booking and close cancellation
 - Logout clears session
 - Normal user registration hides admin navigation and guards admin routes
+- A second user sees none of the first users bookings
 - No uncaught browser JavaScript errors
 
-No uncaught browser JavaScript errors occurred in the successful run. Desktop and 390px mobile screenshots are in `screenshots/`. Fixtures are only in the browser test; the application calls the actual REST API at runtime.
+## Handoff
 
-The browser checks revealed a login redirect race: after returning from a protected admin URL, the signed-in redirect could overwrite the intended admin destination with `/events`. The redirect now uses the same authorized destination and the browser check passes.
-
-## Database limitation and next verification
-
-MongoDB 8 could not read CPU information in this host. MongoDB 7.0.24 failed during initialization with `open: Operation not permitted` (exit 100). The suites remain real MongoDB tests and have not been replaced with claims based on mocks. `integration.txt` preserves the blocked run. On a normal host, run `npm run test:integration`, optionally with an isolated `TEST_MONGODB_URI`, or use the included CI workflow. Verify both roles through the running app before final submission.
-
-Database uniqueness and concurrent seat updates are implemented using a unique index and a conditional atomic `$inc`, and their integration tests are authored; correctness against a live MongoDB server is still unverified here. Docker Compose, Atlas connection setup and the admin promotion CLI have not been executed against a working database in this host.
-
-## TDD evidence
-
-- Authentication HTTP red: 16 failing tests before route implementation.
-- Authentication HTTP green: 16 passing tests after implementation.
-- Event HTTP red: 35 failing, 17 passing across the combined suite before event implementation.
-- Combined green: 52 passing tests after event implementation.
-- Refactoring preserved the passing suite.
-
-See the matching red/green text files and actual Git commit history. The initial database startup failure is an environment failure, not a valid behavioural red result.
-
-## Scope and handoff
-
-Phase 1 source is implemented. Booking, cancellation and My Bookings are deliberately left for Phase 2. `prompts/README.md` explains the required complete ChatGPT export, which is still pending; no transcript has been fabricated. This is not a final submission-ready assessment.
+Use UPGRADE-PHASE2.md to reuse the existing working server/.env. Existing Phase 1 records are supported without resetting the database. Phase 3 final validation, complete unedited AI history, personal reflection and submission remain pending. Old red/green reports are retained as historical evidence; this report is the current summary.

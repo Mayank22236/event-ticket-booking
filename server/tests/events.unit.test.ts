@@ -211,7 +211,15 @@ describe('Event API behaviour (repository mocked)', () => {
       .send({ seats: 50 });
     expect(res.status).toBe(200);
     expect(repo.findOneAndUpdate).toHaveBeenCalledWith(
-      { _id: id, $expr: { $lte: [{ $add: ['$seatsAvailable', { $ifNull: ['$reservedSeats', 0] }] }, 9999950] } },
+      {
+        _id: id,
+        $expr: {
+          $lte: [
+            { $add: ['$seatsAvailable', { $ifNull: ['$reservedSeats', 0] }] },
+            9999950,
+          ],
+        },
+      },
       { $inc: { seatsAvailable: 50 } },
       { returnDocument: 'after' },
     );

@@ -11,6 +11,7 @@ import { ArrowUpRight, LogOut, Ticket } from 'lucide-react';
 import { Protected, useAuth } from './auth';
 import { AuthPage } from './pages/AuthPage';
 import { EventsPage } from './pages/EventsPage';
+import { BookingsPage } from './pages/BookingsPage';
 import { AdminPage } from './pages/AdminPage';
 export function Brand() {
   return (
@@ -33,6 +34,7 @@ function Layout() {
         </Link>
         <nav aria-label="Main navigation">
           <NavLink to="/events">Explore events</NavLink>
+          <NavLink to="/bookings">My Bookings</NavLink>
           {user?.role === 'admin' && (
             <NavLink to="/admin/events">Manage events</NavLink>
           )}
@@ -84,6 +86,7 @@ export function App() {
         }
       >
         <Route path="/events" element={<EventsPage />} />
+        <Route path="/bookings" element={<BookingsPage />} />
         <Route
           path="/admin/events"
           element={

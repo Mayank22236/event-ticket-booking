@@ -7,7 +7,10 @@ bookingRouter.use(authenticate);
 bookingRouter.get('/me', async (req, res) => {
   const bookings = await Booking.find({ user: req.user!.id })
     .sort({ bookedAt: -1, _id: -1 })
-    .populate('event', 'eventCode name venue category dateTime ticketPrice seatsAvailable');
+    .populate(
+      'event',
+      'eventCode name venue category dateTime ticketPrice seatsAvailable',
+    );
   res.json({ bookings });
 });
 bookingRouter.post('/:id/cancel', async (req, res) => {

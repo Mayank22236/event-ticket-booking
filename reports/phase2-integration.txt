@@ -1,0 +1,100 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-booking@0.1.0 test:integration
+> cross-env INTEGRATION=1 npm run test -w server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+
+stdout | tests/events.integration.test.ts
+Downloading MongoDB "7.0.24": 0% (0mb / 81.8mb)
+
+stdout | tests/events.integration.test.ts
+Downloading MongoDB "7.0.24": 100% (81.8mb / 81.8mb)
+
+stdout | tests/events.integration.test.ts
+Downloading MongoDB "7.0.24": 100% (0mb / 0mb)
+
+stdout | tests/events.integration.test.ts
+Downloading MongoDB "7.0.24": 100% (0mb / 0mb)
+
+stderr | tests/events.integration.test.ts
+Starting the MongoMemoryServer Instance failed, enable debug log for more information. Error:
+ UnexpectedCloseError: Instance closed unexpectedly with code "100" and signal "null"
+    at MongoInstance.closeHandler (/workspace/scratch/f3af14059ae6/event-ticket-booking/node_modules/mongodb-memory-server-core/lib/util/MongoInstance.js:376:58)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1172:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+
+stderr | tests/events.integration.test.ts
+Starting the MongoMemoryReplSet Instance failed, enable debug log for more information. Error:
+ UnexpectedCloseError: Instance closed unexpectedly with code "100" and signal "null"
+    at MongoInstance.closeHandler (/workspace/scratch/f3af14059ae6/event-ticket-booking/node_modules/mongodb-memory-server-core/lib/util/MongoInstance.js:376:58)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1172:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+
+ ❯ tests/events.integration.test.ts (26 tests | 26 skipped) 16613ms
+stderr | tests/bookings.integration.test.ts
+Starting the MongoMemoryServer Instance failed, enable debug log for more information. Error:
+ UnexpectedCloseError: Instance closed unexpectedly with code "100" and signal "null"
+    at MongoInstance.closeHandler (/workspace/scratch/f3af14059ae6/event-ticket-booking/node_modules/mongodb-memory-server-core/lib/util/MongoInstance.js:376:58)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1172:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+
+stderr | tests/bookings.integration.test.ts
+Starting the MongoMemoryReplSet Instance failed, enable debug log for more information. Error:
+ UnexpectedCloseError: Instance closed unexpectedly with code "100" and signal "null"
+    at MongoInstance.closeHandler (/workspace/scratch/f3af14059ae6/event-ticket-booking/node_modules/mongodb-memory-server-core/lib/util/MongoInstance.js:376:58)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1172:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+
+ ❯ tests/bookings.integration.test.ts (19 tests | 19 skipped) 55ms
+stderr | tests/auth.integration.test.ts
+Starting the MongoMemoryServer Instance failed, enable debug log for more information. Error:
+ UnexpectedCloseError: Instance closed unexpectedly with code "100" and signal "null"
+    at MongoInstance.closeHandler (/workspace/scratch/f3af14059ae6/event-ticket-booking/node_modules/mongodb-memory-server-core/lib/util/MongoInstance.js:376:58)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1172:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+
+stderr | tests/auth.integration.test.ts
+Starting the MongoMemoryReplSet Instance failed, enable debug log for more information. Error:
+ UnexpectedCloseError: Instance closed unexpectedly with code "100" and signal "null"
+    at MongoInstance.closeHandler (/workspace/scratch/f3af14059ae6/event-ticket-booking/node_modules/mongodb-memory-server-core/lib/util/MongoInstance.js:376:58)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1172:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+
+ ❯ tests/auth.integration.test.ts (11 tests | 11 skipped) 60ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth.integration.test.ts [ tests/auth.integration.test.ts ]
+ FAIL  tests/bookings.integration.test.ts [ tests/bookings.integration.test.ts ]
+ FAIL  tests/events.integration.test.ts [ tests/events.integration.test.ts ]
+Error: Instance closed unexpectedly with code "100" and signal "null"
+ ❯ MongoInstance.closeHandler ../node_modules/mongodb-memory-server-core/src/util/MongoInstance.ts:639:52
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  56 skipped (56)
+   Start at  06:22:49
+   Duration  18.74s (tests 92%, import 7%, transform 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+npm error workspace server@0.1.0
+npm error location /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+npm error command failed
+npm error command sh -c vitest run

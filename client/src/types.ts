@@ -22,3 +22,15 @@ export type Event = {
   seatsAvailable: number;
 };
 export type EventInput = Omit<Event, '_id'>;
+
+export type Booking = {
+  _id: string;
+  user: string;
+  event: Event | null;
+  tickets: number;
+  unitPrice: number;
+  totalPrice: number;
+  bookedAt: string;
+  status: 'confirmed' | 'cancelled';
+  cancelledAt?: string;
+};

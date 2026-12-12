@@ -1,8 +1,8 @@
 # Gather — Event Ticket Booking System
 
-A fresh Incubyte assessment project. Phase 1 implements authentication, role-based access, event discovery and admin event management using React, TypeScript, Tailwind CSS, Express and MongoDB.
+A fresh Incubyte assessment project using React, TypeScript, Tailwind CSS, Express and MongoDB. This release includes Phase 1 and Phase 2: authentication, event management, ticket booking, My Bookings and cancellation.
 
-**Current scope:** register/login, protected upcoming events, search/filter, admin create/edit/delete and add seats. Ticket booking, cancellation, My Bookings and booking transactions are Phase 2. This is a Phase 1 handoff, not a final assessment submission.
+**Current scope:** register/login, protected event discovery, search/filter, admin event CRUD and seat additions, transactional ticket booking, personal booking history and cancellation. Phase 2 implementation is included. Real MongoDB integration validation and Phase 3 submission preparation remain pending. Read [UPGRADE-PHASE2.md](UPGRADE-PHASE2.md) when upgrading your working Phase 1 copy.
 
 ## Quick start (macOS, Linux or Windows)
 
@@ -12,7 +12,7 @@ From the project root:
 
 ```bash
 npm ci
-cp server/.env.example server/.env
+cp -n server/.env.example server/.env
 ```
 
 On PowerShell use `Copy-Item server/.env.example server/.env` instead of `cp`.
@@ -30,11 +30,11 @@ docker compose up -d --wait
 npm run dev
 ```
 
-Open **http://localhost:5173**. API runs at **http://localhost:5003**. Vite proxies `/api` to port 5003. Keep this port unless you also change `client/vite.config.ts`. Local development MongoDB is exposed only on 127.0.0.1 and has no database authentication; do not reuse this compose configuration on a public server. `docker compose down` stops MongoDB while retaining data. The replica set is ready for Phase 2 transactions.
+Open **http://localhost:5173**. API runs at **http://localhost:5003**. Vite proxies `/api` to port 5003. Keep this port unless you also change `client/vite.config.ts`. Local development MongoDB is exposed only on 127.0.0.1 and has no database authentication; do not reuse this compose configuration on a public server. `docker compose down` stops MongoDB while retaining data. Booking and cancellation require a replica set or a transaction-capable Atlas cluster; a standalone local mongod is not sufficient.
 
 **Atlas alternative:** Set `MONGODB_URI` in `server/.env` to your own Atlas connection string with a database name, configure the database user/network access in Atlas, then run `npm run dev`. Skip Docker. Never paste database credentials into Git or public prompts.
 
-No events are inserted automatically. Register, promote your account, then create an event through the UI.
+No events are inserted automatically. For a new database, register, promote your account, then create an event through the UI. Existing Phase 1 users and events remain available when you reuse the same database URI; do not register or promote the account again unnecessarily.
 
 ## Make your account an admin
 
@@ -76,7 +76,7 @@ TEST_MONGODB_URI='mongodb://127.0.0.1:27017/?replicaSet=rs0' npm run test:integr
 
 PowerShell: `$env:TEST_MONGODB_URI='mongodb://127.0.0.1:27017/?replicaSet=rs0'`, then `npm run test:integration`.
 
-Tests use dedicated databases `ticket_auth_test` and `ticket_events_test` and clear their collections. **Never point test configuration at shared or production data.**
+Tests use dedicated databases `ticket_auth_test`, `ticket_events_test` and `ticket_bookings_test` and clear their collections. **Never point test configuration at shared or production data.**
 
 ## Browser checks
 
@@ -87,7 +87,7 @@ npx playwright install chromium
 npm run test:ui
 ```
 
-These checks intercept API calls using explicit fixtures and exercise navigation, auth forms, admin CRUD, seat additions and mobile layout. They do not require MongoDB and are not live end-to-end tests. To use an installed Chromium, set `CHROMIUM_PATH` to its executable. Screenshots and `reports/ui-checks.json` are regenerated.
+These checks intercept API calls using explicit fixtures and exercise navigation, auth forms, admin CRUD, seat additions, booking totals/errors, My Bookings, cancellation, started/sold-out states and mobile layout. They do not require MongoDB and are not live end-to-end tests. To use an installed Chromium, set `CHROMIUM_PATH` to its executable. Screenshots and `reports/ui-checks.json` are regenerated.
 
 ## API reference
 
@@ -105,6 +105,16 @@ Requests and responses use JSON. Protected routes require `Authorization: Bearer
 | PUT    | `/api/events/:id`           | Admin                                        |
 | DELETE | `/api/events/:id`           | Admin                                        |
 | POST   | `/api/events/:id/add-seats` | Admin                                        |
+
+Phase 2 endpoints (all authenticated):
+
+| Method | Endpoint                   | Behaviour                                                      |
+| ------ | -------------------------- | -------------------------------------------------------------- |
+| POST   | `/api/events/:id/book`     | Body `{ "tickets": 2 }`; returns 201 with `{ booking, event }` |
+| GET    | `/api/bookings/me`         | Returns only the current user's bookings with event details    |
+| POST   | `/api/bookings/:id/cancel` | Owner only, before event starts; returns `{ booking, event }`  |
+
+Admins can book their own tickets, but cannot cancel another user's booking. Booking requests reject unknown fields, fractional/zero/negative counts, insufficient seats and started events. Invalid inputs return 400; missing records 404; insufficient seats and repeat cancellation 409; another user's cancellation 403. The client disables invalid/sold-out/started actions and displays backend errors.
 
 Event creation body:
 
@@ -124,7 +134,18 @@ Event creation body:
 
 Search parameters: `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice`. Name/venue use literal case-insensitive substring matching. Filters combine with AND. Dates accept ISO timestamps with timezone or `YYYY-MM-DD` (UTC full-day boundary for date-only end dates). The frontend converts local date filters into ISO timestamps. Invalid/reversed ranges return 400. Admins can use `includePast=true` to manage older events. All lists sort by date/time.
 
-Events with booking history cannot be deleted. Phase 2 must make booking/deletion coordination transactional; the current pre-check is not a concurrency guarantee for future booking writes. Historical events may be created/edited, but normal discovery only shows upcoming events. Booking of started/past events will be rejected in Phase 2.
+Events with booking history (including cancelled bookings) cannot be deleted. Historical events may be created/edited, but discovery shows only upcoming events and booking rejects started events.
+
+## Booking consistency
+
+- A MongoDB transaction conditionally decrements available seats, increments reserved seats and permanent booking count, and saves the booking. Failure aborts the whole transaction.
+- Booking records snapshot `unitPrice` and `totalPrice`; later event price edits do not change existing totals. Totals are calculated in integer paise and rejected if they exceed safe integer precision. The booking confirmation shows the actual saved total.
+- Cancellation checks ownership/status, conditionally changes confirmed to cancelled, and restores seats within the same transaction. Retries recheck status and time; a second successful restoration is not permitted.
+- `bookingCount` is never decremented. Deletion requires zero or absent booking count. Booking and deletion write the same event document, so competing operations cannot commit an orphaned booking. The extra history query preserves legacy history too.
+- `reservedSeats` ensures capacity includes confirmed tickets. Admin seat additions cannot consume capacity needed to restore cancelled tickets. Existing Phase 1 events can omit these new counters; query guards use missing-value defaults and booking increments initialize them. No migration is needed for the supplied Phase 1 data model (which had no booking API).
+- Each valid booking request intentionally creates a separate booking. The UI disables its submit button while waiting. If the booking response is lost, it directs the user to check My Bookings before retrying; server-side booking idempotency keys are not implemented.
+
+Real concurrency/rollback tests are included but were blocked by this workspace's MongoDB startup restrictions. Passing mocks are not proof of transaction correctness; run the integration suite before submission. Payment processing, assigned seat maps and refunds are outside this assessment's required scope.
 
 ## Project structure
 
@@ -135,12 +156,18 @@ client/src/
   pages/AuthPage.tsx      Login and registration
   pages/EventsPage.tsx    Discovery, filters and event cards
   pages/AdminPage.tsx     CRUD, add-seats and confirmation dialogs
+  pages/BookingsPage.tsx  Personal history and cancellation
+  components/            Shared dialog and booking form
+  hooks/useClock.ts      Started-event UI updates
+  utils/format.ts        Shared date/currency formatting
 server/src/
   app.ts                 Express setup and routes
   auth.ts                JWT, role checks and authentication routes
   events.ts              Event routes and database operations
   event-validation.ts    Zod schemas and filter rules
-  models/                User, Event and Phase 2 Booking foundation
+  bookings.ts            Personal booking routes
+  services/bookings.ts   Transactional booking and cancellation
+  models/                User, Event and Booking
   errors.ts              Consistent API errors
   index.ts               Database connection and server startup
   admin.ts               Local admin-promotion utility
@@ -149,11 +176,20 @@ reports/                 TDD output, build/coverage reports and UI checks
 prompts/                 Required complete AI histories (pending export)
 ```
 
-Phase 1 keeps modules small and directly uses Mongoose. Phase 2 should extract booking business logic into services and use transactions. Authentication uses bcrypt, expiring HS256 JWTs, role checks on the server, input allowlists, and an authentication rate limit. Tokens live in sessionStorage, survive page reload and are cleared on logout/tab closure; they remain accessible to page JavaScript. A production deployment should evaluate HttpOnly-cookie authentication and corresponding CSRF controls. No secrets are included in this archive.
+Event routes stay small; booking/cancellation business logic lives in transaction services. Shared dialogs and formatting avoid duplicating UI behaviour. Authentication uses bcrypt, expiring HS256 JWTs, role checks on the server, input allowlists, and an authentication rate limit. Tokens live in sessionStorage, survive page reload and are cleared on logout/tab closure; they remain accessible to page JavaScript. A production deployment should evaluate HttpOnly-cookie authentication and corresponding CSRF controls. No secrets are included in this archive.
+
+## Phase 2 manual verification
+
+1. Log in with an ordinary account and book 2 tickets for a future event with 10 seats. Verify 8 seats remain.
+2. Open My Bookings and verify quantity, event details, saved price and confirmed status.
+3. Change the event price as admin; the existing booking total must remain unchanged.
+4. Cancel the booking before start; confirm 10 seats are available again and the booking remains visible as cancelled.
+5. Verify another account cannot see/cancel that booking, and a cancelled booking cannot be cancelled twice.
+6. Try unavailable quantities and past/sold-out events. Use integration tests for simultaneous buyers, double cancellation, rollback and booking/deletion races.
 
 ## TDD and development history
 
-The fresh repository preserves real red/green steps: failing authentication HTTP tests, authentication implementation, refactor; failing event behaviour tests, event implementation, refactor. Red and green command outputs are in `reports/`. The initial attempt to run database tests failed during environment setup; that is recorded as a blocked integration run, not misrepresented as a behavioural red test. Frontend browser checks use explicit API fixtures and are not end-to-end database verification.
+Phase 2 adds a service-test red commit, a transactional implementation green commit, route tests, UI checks and refactoring. The original fresh repository preserves real red/green steps: failing authentication HTTP tests, authentication implementation, refactor; failing event behaviour tests, event implementation, refactor. Red and green command outputs are in `reports/`. The initial attempt to run database tests failed during environment setup; that is recorded as a blocked integration run, not misrepresented as a behavioural red test. Frontend browser checks use explicit API fixtures and are not end-to-end database verification.
 
 ## Screenshots
 
@@ -163,12 +199,14 @@ Screenshots in `reports/screenshots/` show the rendered application. Event/admin
 ![Event discovery with test fixtures](reports/screenshots/events-desktop.png)
 ![Admin with test fixtures](reports/screenshots/admin-desktop.png)
 ![Mobile event discovery with test fixtures](reports/screenshots/events-mobile.png)
+![My Bookings with test fixtures](reports/screenshots/bookings-desktop.png)
+![Mobile My Bookings with test fixtures](reports/screenshots/bookings-mobile.png)
 
 ## My AI Usage
 
 **Tool:** ChatGPT (Codex coding environment).
 
-**Usage:** Discussed the assessment, divided development into phases, selected the stack, generated project scaffolding, wrote tests before backend route implementations, implemented authentication/event logic and React screens, diagnosed environment issues, reviewed validation rules, created documentation and ran automated checks. AI-assisted commits include `Co-authored-by: ChatGPT <AI@users.noreply.github.com>`.
+**Usage:** Discussed the assessment, divided development into phases, selected the stack, generated project scaffolding, wrote tests before backend route implementations, implemented authentication/event logic, transactional booking/cancellation services and React screens, diagnosed environment issues, reviewed validation rules, created documentation and ran automated checks. AI-assisted commits include `Co-authored-by: ChatGPT <AI@users.noreply.github.com>`.
 
 **Reflection:** AI sped up implementation and edge-case enumeration. The MongoDB startup failure demonstrates why generated code and passing mocks are insufficient evidence of integration correctness. The handoff distinguishes verified HTTP/build/UI behaviour from database checks still to be run. This text describes the assistant's contribution; Mayank should add his own review, changes and reflection after running and understanding the project. Do not claim to have manually performed work that was AI-generated.
 
@@ -177,7 +215,7 @@ Screenshots in `reports/screenshots/` show the rendered application. Event/admin
 ## Remaining before the full assessment submission
 
 - Run the real MongoDB integration tests and manually verify both roles against the database.
-- Complete Phase 2 booking/cancellation/My Bookings and transaction/concurrency tests.
+- Verify Phase 2 bookings/cancellations against a real replica set, including the authored concurrency and rollback tests.
 - Complete Phase 3 polishing and final tests/screenshots/report.
 - Add every complete AI conversation and your own reflection.
 - Submit a public GitHub repository or verified Git bundle. Deployment is optional.

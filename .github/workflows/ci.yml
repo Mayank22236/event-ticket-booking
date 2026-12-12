@@ -1,4 +1,4 @@
-name: Validate Phase 1
+name: Validate booking system
 on: [push, pull_request]
 jobs:
   test:

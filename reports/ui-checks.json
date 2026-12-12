@@ -11,8 +11,17 @@
     "Category filter refreshes events",
     "Empty search state is displayed",
     "390px discovery layout has no horizontal overflow",
+    "Sold-out event cannot be booked",
+    "My Bookings has a useful empty state",
+    "Booking errors remain visible without false confirmation",
+    "Quantity, total, booking confirmation and available seats update",
+    "My Bookings displays the saved total after an event price change",
+    "390px My Bookings has no horizontal overflow",
+    "Cancellation confirmation restores seats and removes repeat-cancel action",
+    "Started events disable booking and close cancellation",
     "Logout clears session",
     "Normal user registration hides admin navigation and guards admin routes",
+    "A second user sees none of the first users bookings",
     "No uncaught browser JavaScript errors"
   ],
   "browserErrors": []

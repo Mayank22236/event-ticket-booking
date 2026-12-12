@@ -44,7 +44,9 @@ eventRouter.get(['/', '/search'], async (req, res) => {
   res.json({ events });
 });
 eventRouter.post('/:id/book', async (req, res) => {
-  res.status(201).json(await bookTickets(req.user!.id, req.params.id, req.body));
+  res
+    .status(201)
+    .json(await bookTickets(req.user!.id, req.params.id, req.body));
 });
 eventRouter.post('/', adminOnly, async (req, res) => {
   const input = eventInput.parse(req.body);
@@ -68,14 +70,25 @@ eventRouter.post('/:id/add-seats', adminOnly, async (req, res) => {
   const { seats } = seatsInput.parse(req.body);
   // Conditional $inc prevents lost updates and enforces the capacity bound atomically.
   const event = await Event.findOneAndUpdate(
-    { _id: id, $expr: { $lte: [{ $add: ['$seatsAvailable', { $ifNull: ['$reservedSeats', 0] }] }, MAX_SEATS - seats] } },
+    {
+      _id: id,
+      $expr: {
+        $lte: [
+          { $add: ['$seatsAvailable', { $ifNull: ['$reservedSeats', 0] }] },
+          MAX_SEATS - seats,
+        ],
+      },
+    },
     { $inc: { seatsAvailable: seats } },
     { returnDocument: 'after' },
   );
   if (!event) {
     if (!(await Event.exists({ _id: id })))
       throw new HttpError(404, 'Event not found');
-    throw new HttpError(400, `Total capacity including reserved seats cannot exceed ${MAX_SEATS}`);
+    throw new HttpError(
+      400,
+      `Total capacity including reserved seats cannot exceed ${MAX_SEATS}`,
+    );
   }
   res.json({ event });
 });
@@ -85,9 +98,13 @@ eventRouter.delete('/:id', adminOnly, async (req, res) => {
     throw new HttpError(409, 'Events with booking history cannot be deleted');
   // The same event document is written by booking transactions. If a booking
   // commits first this predicate fails; if deletion wins, booking cannot commit.
-  const event = await Event.findOneAndDelete({ _id: id, $or: [{ bookingCount: 0 }, { bookingCount: { $exists: false } }] });
+  const event = await Event.findOneAndDelete({
+    _id: id,
+    $or: [{ bookingCount: 0 }, { bookingCount: { $exists: false } }],
+  });
   if (!event) {
-    if (await Event.exists({ _id: id })) throw new HttpError(409, 'Events with booking history cannot be deleted');
+    if (await Event.exists({ _id: id }))
+      throw new HttpError(409, 'Events with booking history cannot be deleted');
     throw new HttpError(404, 'Event not found');
   }
   res.status(204).send();
