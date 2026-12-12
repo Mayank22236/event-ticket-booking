@@ -1,5 +1,5 @@
 import { Schema, model } from 'mongoose';
-// Foundation only. Booking/cancellation services and routes belong to Phase 2.
+// Price snapshots remain unchanged when the event price changes.
 const bookingSchema = new Schema(
   {
     user: {
@@ -22,6 +22,7 @@ const bookingSchema = new Schema(
     },
     unitPrice: { type: Number, min: 0, required: true },
     totalPrice: { type: Number, min: 0, required: true },
+    cancelledAt: { type: Date },
     bookedAt: { type: Date, default: Date.now, required: true },
     status: {
       type: String,

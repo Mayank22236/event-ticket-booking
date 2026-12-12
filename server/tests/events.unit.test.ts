@@ -8,7 +8,7 @@ const repo = vi.hoisted(() => ({
   findByIdAndUpdate: vi.fn(),
   findOneAndUpdate: vi.fn(),
   exists: vi.fn(),
-  findByIdAndDelete: vi.fn(),
+  findOneAndDelete: vi.fn(),
 }));
 const users = vi.hoisted(() => ({ findById: vi.fn() }));
 const bookings = vi.hoisted(() => ({ exists: vi.fn() }));
@@ -47,7 +47,7 @@ beforeEach(() => {
   repo.find.mockReturnValue({ sort: vi.fn().mockResolvedValue([saved]) });
   repo.findByIdAndUpdate.mockResolvedValue(saved);
   repo.findOneAndUpdate.mockResolvedValue(saved);
-  repo.findByIdAndDelete.mockResolvedValue(saved);
+  repo.findOneAndDelete.mockResolvedValue(saved);
   bookings.exists.mockResolvedValue(null);
 });
 describe('Event API behaviour (repository mocked)', () => {
@@ -187,7 +187,7 @@ describe('Event API behaviour (repository mocked)', () => {
     expect(repo.findByIdAndUpdate).toHaveBeenCalledWith(
       id,
       { $set: { name: 'Updated' } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
   });
   it.each([{ seatsAvailable: 1 }, {}, { $set: { name: 'Injected' } }])(
@@ -211,9 +211,9 @@ describe('Event API behaviour (repository mocked)', () => {
       .send({ seats: 50 });
     expect(res.status).toBe(200);
     expect(repo.findOneAndUpdate).toHaveBeenCalledWith(
-      { _id: id, seatsAvailable: { $lte: 9999950 } },
+      { _id: id, $expr: { $lte: [{ $add: ['$seatsAvailable', { $ifNull: ['$reservedSeats', 0] }] }, 9999950] } },
       { $inc: { seatsAvailable: 50 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
   });
   it.each([0, -1, 1.2, '2', 10000001])(
@@ -253,7 +253,7 @@ describe('Event API behaviour (repository mocked)', () => {
   });
   it('returns 404 on updating or deleting a missing event', async () => {
     repo.findByIdAndUpdate.mockResolvedValue(null);
-    repo.findByIdAndDelete.mockResolvedValue(null);
+    repo.findOneAndDelete.mockResolvedValue(null);
     expect(
       (
         await request(app)
@@ -298,6 +298,6 @@ describe('Event API behaviour (repository mocked)', () => {
           .auth(token, { type: 'bearer' })
       ).status,
     ).toBe(409);
-    expect(repo.findByIdAndDelete).not.toHaveBeenCalled();
+    expect(repo.findOneAndDelete).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,7 @@ import { isValidObjectId } from 'mongoose';
 import { authenticate, adminOnly } from './auth.js';
 import { HttpError } from './errors.js';
 import { Event, MAX_SEATS } from './models/Event.js';
+import { bookTickets } from './services/bookings.js';
 import { Booking } from './models/Booking.js';
 import {
   eventInput,
@@ -42,6 +43,9 @@ eventRouter.get(['/', '/search'], async (req, res) => {
   const events = await Event.find(filter).sort({ dateTime: 1, _id: 1 });
   res.json({ events });
 });
+eventRouter.post('/:id/book', async (req, res) => {
+  res.status(201).json(await bookTickets(req.user!.id, req.params.id, req.body));
+});
 eventRouter.post('/', adminOnly, async (req, res) => {
   const input = eventInput.parse(req.body);
   await Event.init();
@@ -54,7 +58,7 @@ eventRouter.put('/:id', adminOnly, async (req, res) => {
   const event = await Event.findByIdAndUpdate(
     id,
     { $set: input },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (!event) throw new HttpError(404, 'Event not found');
   res.json({ event });
@@ -64,14 +68,14 @@ eventRouter.post('/:id/add-seats', adminOnly, async (req, res) => {
   const { seats } = seatsInput.parse(req.body);
   // Conditional $inc prevents lost updates and enforces the capacity bound atomically.
   const event = await Event.findOneAndUpdate(
-    { _id: id, seatsAvailable: { $lte: MAX_SEATS - seats } },
+    { _id: id, $expr: { $lte: [{ $add: ['$seatsAvailable', { $ifNull: ['$reservedSeats', 0] }] }, MAX_SEATS - seats] } },
     { $inc: { seatsAvailable: seats } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!event) {
     if (!(await Event.exists({ _id: id })))
       throw new HttpError(404, 'Event not found');
-    throw new HttpError(400, `Available seats cannot exceed ${MAX_SEATS}`);
+    throw new HttpError(400, `Total capacity including reserved seats cannot exceed ${MAX_SEATS}`);
   }
   res.json({ event });
 });
@@ -79,7 +83,12 @@ eventRouter.delete('/:id', adminOnly, async (req, res) => {
   const id = objectId(req.params.id);
   if (await Booking.exists({ event: id }))
     throw new HttpError(409, 'Events with booking history cannot be deleted');
-  const event = await Event.findByIdAndDelete(id);
-  if (!event) throw new HttpError(404, 'Event not found');
+  // The same event document is written by booking transactions. If a booking
+  // commits first this predicate fails; if deletion wins, booking cannot commit.
+  const event = await Event.findOneAndDelete({ _id: id, $or: [{ bookingCount: 0 }, { bookingCount: { $exists: false } }] });
+  if (!event) {
+    if (await Event.exists({ _id: id })) throw new HttpError(409, 'Events with booking history cannot be deleted');
+    throw new HttpError(404, 'Event not found');
+  }
   res.status(204).send();
 });

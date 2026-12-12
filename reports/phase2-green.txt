@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-booking@0.1.0 test
+> npm run test -w server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/scratch/f3af14059ae6/event-ticket-booking/server
+
+
+ Test Files  3 passed (3)
+      Tests  75 passed (75)
+   Start at  06:22:18
+   Duration  3.43s (tests 58%, import 35%, transform 7%, worker 1%)
+
+    Isolate  3 workers spawned · ~162ms startup each (spawn + environment, per file)
+             at least ~324ms faster with isolate: false — reuses workers across files instead of one per file
+

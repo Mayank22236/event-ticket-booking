@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { authRouter } from './auth.js';
+import { bookingRouter } from './bookings.js';
 import { eventRouter } from './events.js';
 import { errorHandler } from './errors.js';
 export const app = express();
@@ -24,5 +25,6 @@ app.use(
   authRouter,
 );
 app.use('/api/events', eventRouter);
+app.use('/api/bookings', bookingRouter);
 app.use((_req, res) => res.status(404).json({ message: 'Route not found' }));
 app.use(errorHandler);
